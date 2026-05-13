@@ -15,6 +15,12 @@ namespace multiGroup{
 
     export function receiveMessage(radioMessage : string ){
         let id = groupOf(radioMessage)
+
+
+
+        serial.writeLine("multi :" +"receiveMessage("+radioMessage+")")
+
+
         if(id == NO_GROUP){
             globalReceiver(messagePart(radioMessage))
         } else if(id == group){
@@ -48,6 +54,13 @@ namespace multiGroup{
     }
 
     export function buildMessage(id: number, message: string): string {
+
+
+
+        serial.writeLine("multi." +"buildMessage(+"+id+", "+message+")")
+
+
+
         return getIdGroup(id) + message;
     }
 

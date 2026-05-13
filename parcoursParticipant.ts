@@ -1,6 +1,7 @@
 namespace courseParticipant{
     let idServer : number = 0;
     let parcours:string="????"
+    let inscriptionHandler:(num:number)=>void
 
     //% block="mon nom"
     export function getName():string{
@@ -18,6 +19,7 @@ namespace courseParticipant{
                 // reponse inscription
                 multiGroup.setGroup(parseInt(microNet.bodyPart(m).substr(3)))
             serial.writeLine("inscription à " + parcours + " sous le numéro " + multiGroup.getGroup())
+            inscriptionHandler(multiGroup.getGroup())
             }
          })
         microNet.setName(nom)
@@ -25,16 +27,34 @@ namespace courseParticipant{
     }
 
     //% block="m'envoyer la réponse $receivedString"
-    export function onReceiveString(receivedString: string){
-        if(idServer == radio.receivedPacket(RadioPacketProperty.SerialNumber)){
+    export function onReceiveString(receivedString: string) {
+        if (idServer == radio.receivedPacket(RadioPacketProperty.SerialNumber)) {
             multiGroup.receiveMessage(receivedString)
-        }  
+        }
+    }
+
+    //% block="envoyer du texte $receivedString"
+    export function sendString(message: string) {
+        let m = multiGroup.messageToGroup(message)
+
+
+serial.writeLine(m)
+
+
+        radio.sendString(m)
     }
 
     //%block="lorsque je recois la réponse "
     //% handlerStatement=0
     //% draggableParameters="reporter"
-    export function setReceiver( handler : (reponse:string)=>void){
+    export function setReceiver(handler: (reponse: string) => void) {
         multiGroup.setGroupReceiver(handler)
+    }
+
+    //%block="lorsque je recois l'inscription "
+    //% handlerStatement=0
+    //% draggableParameters="reporter"
+    export function onInscription(handler: (numero: number) => void) {
+        inscriptionHandler =handler
     }
 }

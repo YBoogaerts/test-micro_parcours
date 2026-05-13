@@ -66,6 +66,11 @@ namespace Parcours {
         // numéro d'utilisateur
         let userId = userIdList.indexOf(serialid)
 
+
+         serial.writeLine("receiveMessage("+message+")")
+
+
+
         if (userId >= 0) {
             let state = userStateList[userId]
             if (stateRadioActionList[state]) {
