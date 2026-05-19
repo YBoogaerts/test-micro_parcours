@@ -14,7 +14,7 @@ namespace microNet{
     //% block="envoyer  $message à $recepteur "
     export function send(message: string, recepteur: string) {
         if (recepteur.length === 4) {
-            radio.sendString(idNet + recepteur + message)
+            netSender(idNet + recepteur + message)
         }
     }
 
@@ -89,13 +89,29 @@ namespace microNet{
             globalMessage(senderId, body)
         }
     }
+
+    enum netSupport {radio, multigroup}
+
+    export function setNetSupport(support: netSupport){
+        if(support == netSupport.radio){
+            netSender = radio.sendString
+            radio.onReceivedString(receivedMicroNetMessage)
+        } else if( support == netSupport.multigroup){
+            netSender = (message:string)=> radio.sendString( multiGroup.messageToGroup(message))
+            radio.onReceivedString(multiGroup.receiveMessage)
+            multiGroup.setGlobalReceiver(receivedMicroNetMessage)
+            multiGroup.setGroupReceiver(receivedMicroNetMessage)
+        }
+    }
     
     const NO_BODY="????";
     type microNetMessage = (sender: string, message: string) => void;
     type spyMicronetMessage = (sender: string, recipient: string, message: string) => void;
-    let personnalMessage: microNetMessage = function (s, m) { };
+     let personnalMessage: microNetMessage = function (s, m) { };
     let globalMessage: microNetMessage = function (s, m) { };
     let spyMessage: spyMicronetMessage = null;
+    let netSender: (message: string) => void = radio.sendString
+    
     let idNet: string = NO_BODY;
     
 
